@@ -1,0 +1,47 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --homok: #F6E7CC;
+    --rozsda: #A8502B;
+    --tirkiz: #5FB8B5;
+    --szoveg: #3B2A1E;
+  }
+  body {
+    margin: 0;
+    background: var(--homok);
+    color: var(--szoveg);
+    font-family: system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+  h1 {
+    color: var(--rozsda);
+  }
+  img.logo {
+    width: min(100%, 560px);
+    height: auto;
+  }
+</style>
