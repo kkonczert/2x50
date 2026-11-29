@@ -14,6 +14,10 @@ const { title } = Astro.props;
     <link rel="icon" href="/favicon.png" type="image/png" />
   </head>
   <body>
+    <nav class="menu">
+      <a href="/">Főoldal</a>
+      <a href="/kapcsolat">Kapcsolat</a>
+    </nav>
     <slot />
   </body>
 </html>
@@ -31,6 +35,21 @@ const { title } = Astro.props;
     color: var(--szoveg);
     font-family: system-ui, sans-serif;
     line-height: 1.6;
+  }
+  .menu {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1rem;
+    background: var(--rozsda);
+  }
+  .menu a {
+    color: var(--homok);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .menu a:hover {
+    text-decoration: underline;
   }
   main {
     max-width: 720px;
