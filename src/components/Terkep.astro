@@ -1,80 +1,108 @@
 ---
+// Google Maps (terrain nézet). A kulcsot a .env fájlban kell megadni:
+// PUBLIC_GOOGLE_MAPS_KEY=ide_jon_a_kulcs
 import utvonal from '../data/utvonal.json';
-interface Props { teljes?: boolean }
+interface Props { teljes?: boolean; }
 const { teljes = false } = Astro.props;
-const azonosito = teljes ? 'terkep-teljes' : 'terkep-elonezet';
+const kulcs = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY ?? '';
 ---
 
 <div class:list={['terkep', { teljes }]}>
-  <div id={azonosito} class="doboz" data-utvonal={JSON.stringify(utvonal)}></div>
-  <p class="tavolsag">Rajt óta: <strong data-tavolsag>–</strong></p>
+  <div class="doboz" data-utvonal={JSON.stringify(utvonal)} data-kulcs={kulcs}>
+    {!kulcs && <p class="hiany">A térkép kulcsa még nincs beállítva (PUBLIC_GOOGLE_MAPS_KEY).</p>}
+  </div>
+  <p class="tavolsag">Rajt óta bejárt: <strong data-tavolsag>–</strong></p>
 </div>
 
 <script>
-  import L from 'leaflet';
-  import 'leaflet/dist/leaflet.css';
-
   function tavolsagKm(pontok: number[][]): number {
     let ossz = 0;
     for (let i = 1; i < pontok.length; i++) {
-      const [lat1, lng1] = pontok[i - 1];
-      const [lat2, lng2] = pontok[i];
-      const r = 6371;
-      const dLat = ((lat2 - lat1) * Math.PI) / 180;
-      const dLng = ((lng2 - lng1) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+      const [la1, lo1] = pontok[i - 1];
+      const [la2, lo2] = pontok[i];
+      const r = 6371, rad = Math.PI / 180;
+      const dLa = (la2 - la1) * rad, dLo = (lo2 - lo1) * rad;
+      const a = Math.sin(dLa / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLo / 2) ** 2;
       ossz += 2 * r * Math.asin(Math.sqrt(a));
     }
     return ossz;
   }
 
-  document.querySelectorAll<HTMLElement>('.doboz').forEach((doboz) => {
+  let betoltes: Promise<void> | null = null;
+  function googleBetoltes(kulcs: string): Promise<void> {
+    if ((window as any).google?.maps) return Promise.resolve();
+    if (!betoltes) {
+      betoltes = new Promise((ok, hiba) => {
+        const s = document.createElement('script');
+        s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(kulcs)}&language=hu&loading=async`;
+        s.async = true;
+        s.onload = () => ok();
+        s.onerror = () => hiba(new Error('Google Maps nem tölthető be'));
+        document.head.appendChild(s);
+      });
+    }
+    return betoltes;
+  }
+
+  document.querySelectorAll<HTMLElement>('.doboz').forEach(async (doboz) => {
+    const kulcs = doboz.dataset.kulcs ?? '';
+    if (!kulcs) return;
     const adat = JSON.parse(doboz.dataset.utvonal ?? '{}');
-    const terkep = L.map(doboz, { scrollWheelZoom: false }).setView([46.5, 27], 4);
+    try {
+      await googleBetoltes(kulcs);
+    } catch {
+      doboz.textContent = 'A térkép most nem tölthető be.';
+      return;
+    }
+    const g = (window as any).google.maps;
+    const terkep = new g.Map(doboz, {
+      center: { lat: 46.5, lng: 27 }, zoom: 4,
+      mapTypeId: 'terrain', gestureHandling: 'cooperative', streetViewControl: false,
+    });
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
-      maxZoom: 10,
-    }).addTo(terkep);
-
+    const szaggatott = [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3 }, offset: '0', repeat: '14px' }];
     (adat.tervezett ?? []).forEach((vonal: number[][]) =>
-      L.polyline(vonal, { color: '#A8502B', weight: 3, dashArray: '8 8' }).addTo(terkep)
+      new g.Polyline({
+        map: terkep, path: vonal.map(([lat, lng]) => ({ lat, lng })),
+        strokeOpacity: 0, strokeColor: '#A8502B', strokeWeight: 3, icons: szaggatott,
+      })
     );
     (adat.bejart ?? []).forEach((vonal: number[][]) =>
-      L.polyline(vonal, { color: '#5FB8B5', weight: 4 }).addTo(terkep)
-    );
-
-    (adat.megallok ?? []).forEach((m: any) =>
-      L.marker([m.lat, m.lng], {
-        icon: L.divIcon({
-          className: 'megallo',
-          html: `<span>${m.sorszam}</span>`,
-          iconSize: [28, 28],
-        }),
+      new g.Polyline({
+        map: terkep, path: vonal.map(([lat, lng]) => ({ lat, lng })),
+        strokeColor: '#5FB8B5', strokeOpacity: 1, strokeWeight: 4,
       })
-        .bindTooltip(m.nev)
-        .addTo(terkep)
     );
 
-    const osszes = (adat.bejart ?? []).flat();
+    const info = new g.InfoWindow();
+    (adat.megallok ?? []).forEach((m: any) => {
+      const jelolo = new g.Marker({
+        map: terkep, position: { lat: m.lat, lng: m.lng },
+        label: { text: String(m.sorszam), color: '#FFFBF3', fontWeight: '700' },
+        title: m.nev,
+      });
+      jelolo.addListener('click', () => {
+        info.setContent(`<strong>${m.sorszam}. ${m.nev}</strong>`);
+        info.open({ anchor: jelolo, map: terkep });
+      });
+    });
+
     const km = (adat.bejart ?? []).reduce((s: number, v: number[][]) => s + tavolsagKm(v), 0);
     const kiiras = doboz.parentElement?.querySelector<HTMLElement>('[data-tavolsag]');
     if (kiiras) kiiras.textContent = `${km.toFixed(1).replace('.', ',')} km`;
 
-    const vonalak = [...(adat.tervezett ?? []), ...(adat.bejart ?? [])].flat();
-    if (vonalak.length) terkep.fitBounds(L.latLngBounds(vonalak as [number, number][]), { padding: [20, 20] });
+    const pontok = [...(adat.tervezett ?? []), ...(adat.bejart ?? [])].flat();
+    if (pontok.length) {
+      const hatar = new g.LatLngBounds();
+      pontok.forEach(([lat, lng]: number[]) => hatar.extend({ lat, lng }));
+      terkep.fitBounds(hatar, 40);
+    }
   });
 </script>
 
 <style>
-  .doboz { width: 100%; height: 320px; border-radius: 8px; }
+  .doboz { width: 100%; height: 340px; border-radius: 10px; overflow: hidden; background: var(--homok-sotet); }
   .teljes .doboz { height: 75vh; }
-  .tavolsag { font-size: 0.95rem; margin: 0.5rem 0 1rem; }
-  :global(.megallo span) {
-    display: block; width: 28px; height: 28px; line-height: 28px; text-align: center;
-    border-radius: 50%; background: #A8502B; color: #fff; font-weight: 700;
-    border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
-  }
+  .tavolsag { font-size: .95rem; margin: .5rem 0 1rem; }
+  .hiany { padding: 1rem; margin: 0; font-size: .9rem; }
 </style>
