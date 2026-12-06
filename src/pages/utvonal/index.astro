@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Terkep from '../../components/Terkep.astro';
+import utvonal from '../../data/utvonal.json';
+---
+
+<Base title="Útvonal – Team 2x50">
+  <main>
+    <section>
+      <div class="wrap">
+        <h1>Budapesttől Salalahig</h1>
+        <p>A térképen a szaggatott vonal a tervezett utat, a folytonos vonal a már bejárt szakaszt mutatja.</p>
+        <Terkep teljes />
+      </div>
+    </section>
+    <section class="szekcio-feher">
+      <div class="wrap">
+        <h2>Megállók</h2>
+        <ol class="megallok">
+          {utvonal.megallok.map((m) => (
+            <li class={m.allapot === 'bejart' ? 'bejart' : ''}>{m.nev}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .megallok { columns: 2; padding-left: 1.2rem; }
+  .megallok li { margin-bottom: .3rem; }
+  .megallok li.bejart { color: var(--tirkiz); font-weight: 700; }
+  @media (max-width: 720px) { .megallok { columns: 1; } }
+</style>

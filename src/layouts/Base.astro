@@ -1,35 +1,48 @@
 ---
-interface Props {
-  title: string;
-}
+interface Props { title: string; }
 const { title } = Astro.props;
 ---
-
 <!doctype html>
 <html lang="hu">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index,follow" />
     <title>{title}</title>
     <link rel="icon" href="/favicon.png" type="image/png" />
   </head>
   <body>
-    <nav class="menu">
-      <a href="/">Főoldal</a>
-      <a href="/kapcsolat">Kapcsolat</a>
-      <a href="/tamogatas">Téged keresünk!</a>
-    </nav>
+    <header class="fejlec">
+      <div class="wrap sor">
+        <a class="jel" href="/">2×50</a>
+        <nav class="menu" aria-label="Főmenü">
+          <a href="/">Főoldal</a>
+          <a href="/csapat/">Csapat</a>
+          <a href="/utvonal/">Útvonal</a>
+          <a href="/naplo/">Napló</a>
+          <a href="/kapcsolat/">Kapcsolat</a>
+          <a href="/tamogatas/">Téged keresünk!</a>
+        </nav>
+      </div>
+    </header>
     <slot />
+    <footer class="lablec">
+      <div class="wrap">2×50.hu · Budapest → Salalah 2027</div>
+    </footer>
   </body>
 </html>
 
 <style is:global>
   :root {
     --homok: #F6E7CC;
+    --homok-sotet: #EAD3AA;
+    --eger: #241B14;
     --rozsda: #A8502B;
     --tirkiz: #5FB8B5;
     --szoveg: #3B2A1E;
+    --feher: #FFFBF3;
   }
+  * { box-sizing: border-box; }
   body {
     margin: 0;
     background: var(--homok);
@@ -37,35 +50,29 @@ const { title } = Astro.props;
     font-family: system-ui, sans-serif;
     line-height: 1.6;
   }
-  .menu {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    justify-content: center;
-    gap: 2rem;
-    padding: 1rem;
-    background: var(--rozsda);
-  }
-  .menu a {
-    color: var(--homok);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .menu a:hover {
-    text-decoration: underline;
-  }
-  main {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
-    text-align: center;
-  }
-  h1 {
-    color: var(--rozsda);
-  }
-  img.logo {
-    width: min(100%, 560px);
-    height: auto;
-  }
+  .wrap { width: min(1100px, calc(100% - 2rem)); margin: 0 auto; }
+  .fejlec { background: var(--eger); position: sticky; top: 0; z-index: 10; }
+  .sor { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .8rem 0; }
+  .jel { color: var(--homok); font-weight: 900; font-size: 1.4rem; text-decoration: none; letter-spacing: -.04em; }
+  .menu { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+  .menu a { color: var(--homok); text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .menu a:hover { color: var(--tirkiz); text-decoration: underline; }
+  main { padding-bottom: 2rem; }
+  section { padding: 3rem 0; }
+  h1, h2, h3 { line-height: 1.1; color: var(--rozsda); }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); margin: .2em 0; }
+  h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 .6em; }
+  a { color: var(--rozsda); }
+  .hero { background: var(--eger); color: var(--homok); padding: 3rem 0; }
+  .hero h1 { color: var(--homok); }
+  .hero p { color: #E5D6B8; max-width: 52ch; }
+  .szekcio-sotet { background: var(--eger); color: var(--homok); }
+  .szekcio-sotet h2, .szekcio-sotet h3 { color: var(--tirkiz); }
+  .szekcio-feher { background: var(--feher); }
+  .kartya { background: var(--feher); border: 1px solid var(--homok-sotet); border-radius: 10px; padding: 1.2rem; }
+  .lablec { background: var(--eger); color: #C9B897; padding: 1.2rem 0; font-size: .9rem; }
+  .gomb { display: inline-block; padding: .6rem 1rem; border-radius: 6px; background: var(--rozsda); color: var(--feher); text-decoration: none; font-weight: 700; }
+  .gomb:hover { background: var(--tirkiz); color: var(--eger); }
+  .gomb-kulso { background: transparent; border: 1px solid var(--tirkiz); color: var(--tirkiz); }
+  @media (max-width: 720px) { .menu { gap: .3rem .9rem; } }
 </style>

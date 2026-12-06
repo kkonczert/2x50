@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import naplo from '../../data/naplo.json';
+const bejegyzesek = [...naplo].sort((a, b) => b.datum.localeCompare(a.datum));
+---
+
+<Base title="Napló – Team 2x50">
+  <main>
+    <section>
+      <div class="wrap">
+        <h1>Rallynapló</h1>
+        {bejegyzesek.length === 0 && <p>Az első bejegyzés az út közben jelenik meg.</p>}
+        {bejegyzesek.map((p) => (
+          <article class="kartya bejegyzes" id={p.id}>
+            <p class="meta">{p.datum} · {p.hely}</p>
+            <h2>{p.cim}</h2>
+            {p.szoveg.split('\n\n').map((bekezdes) => <p>{bekezdes}</p>)}
+            {p.kepek?.length > 0 && (
+              <div class="galeria">
+                {p.kepek.map((kep) => <img src={kep} alt={p.cim} loading="lazy" />)}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .bejegyzes { margin-bottom: 2rem; }
+  .bejegyzes h2 { font-size: 1.6rem; margin-top: .2rem; }
+  .meta { margin: 0; opacity: .75; font-size: .9rem; }
+  .galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .6rem; margin-top: 1rem; }
+  .galeria img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
+</style>

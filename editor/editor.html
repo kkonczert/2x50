@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2x50 – szerkesztő (helyi)</title>
+<style>
+  :root { --homok:#F6E7CC; --rozsda:#A8502B; --tirkiz:#5FB8B5; --szoveg:#3B2A1E; --eger:#241B14; }
+  body { margin:0; font-family:system-ui,sans-serif; background:var(--homok); color:var(--szoveg); }
+  header { background:var(--eger); color:var(--homok); padding:1rem 1.2rem; }
+  header h1 { margin:0; font-size:1.2rem; }
+  header p { margin:.2rem 0 0; opacity:.8; font-size:.9rem; }
+  main { max-width:960px; margin:1.2rem auto; padding:0 1rem; display:grid; gap:1.2rem; }
+  section { background:#FFFBF3; border:1px solid #EAD3AA; border-radius:10px; padding:1.1rem; }
+  h2 { margin:0 0 .6rem; color:var(--rozsda); font-size:1.2rem; }
+  label { display:block; margin:.5rem 0; font-size:.9rem; }
+  input, textarea, select { width:100%; padding:.5rem; border:1px solid #CDB68C; border-radius:6px; font:inherit; box-sizing:border-box; background:#fff; }
+  textarea { min-height:140px; }
+  button { padding:.55rem .9rem; border:0; border-radius:6px; background:var(--rozsda); color:#fff; font-weight:700; cursor:pointer; margin:.2rem .2rem .2rem 0; }
+  button.masodik { background:#fff; color:var(--rozsda); border:1px solid var(--rozsda); }
+  button:disabled { opacity:.45; cursor:default; }
+  .sor { display:flex; gap:.6rem; flex-wrap:wrap; }
+  .sor > * { flex:1; min-width:180px; }
+  .lista { display:grid; gap:.4rem; margin-top:.8rem; }
+  .elem { border:1px solid #EAD3AA; border-radius:6px; padding:.5rem .7rem; display:flex; justify-content:space-between; gap:.5rem; align-items:center; background:#fff; }
+  .elem small { opacity:.7; }
+  .kepek { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.4rem; }
+  .kepek img { width:90px; height:70px; object-fit:cover; border-radius:6px; }
+  .uzenet { font-size:.9rem; color:var(--tirkiz); min-height:1.2em; margin-top:.5rem; }
+  .figyelem { font-size:.85rem; background:#FFF3D6; border-radius:6px; padding:.5rem .7rem; margin-top:.6rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>2x50 – szerkesztő</h1>
+  <p>Helyi eszköz: a bejegyzések és a GPX-ek ezen a gépen maradnak, a publikus oldalon nincs szerkesztőfelület. Mentés előtt exportálj!</p>
+</header>
+<main>
+
+<section>
+  <h2>1. Adatfájlok betöltése</h2>
+  <p class="figyelem">Az aktuális projektből töltsd be a <code>src/data/naplo.json</code> és az <code>src/data/utvonal.json</code> fájlt. Ha a régi próbaadatokat (2x50_probaadatok.json) is át akarod hozni, azt is betöltheted.</p>
+  <div class="sor">
+    <label>naplo.json <input type="file" id="be-naplo" accept=".json,application/json"></label>
+    <label>utvonal.json <input type="file" id="be-utvonal" accept=".json,application/json"></label>
+    <label>Régi próbaadatok <input type="file" id="be-regi" accept=".json,application/json"></label>
+  </div>
+  <div class="uzenet" id="uz-be"></div>
+</section>
+
+<section>
+  <h2>2. Napló-bejegyzés</h2>
+  <input type="hidden" id="szerk-id">
+  <div class="sor">
+    <label>Dátum <input type="date" id="datum"></label>
+    <label>Helyszín <input id="hely" maxlength="100"></label>
+  </div>
+  <label>Cím <input id="cim" maxlength="120"></label>
+  <label>Szöveg (üres sor = új bekezdés) <textarea id="szoveg" maxlength="16000"></textarea></label>
+  <label>Fotók (a program kicsinyíti őket) <input type="file" id="kepek" accept="image/*" multiple></label>
+  <div class="kepek" id="kep-elonezet"></div>
+  <div>
+    <button id="mentes-bejegyzes">Bejegyzés mentése</button>
+    <button class="masodik" id="uj-bejegyzes">Új bejegyzés</button>
+  </div>
+  <div class="lista" id="bejegyzesek"></div>
+</section>
+
+<section>
+  <h2>3. GPX-szakasz rögzítése</h2>
+  <p>Válaszd ki, melyik szakaszról van szó (a két megálló közötti út), és töltsd fel a GPX-fájlt. A szakasz a térképen folytonos vonalként jelenik meg.</p>
+  <div class="sor">
+    <label>Szakasz <select id="szakasz"></select></label>
+    <label>GPX-fájl <input type="file" id="gpx" accept=".gpx,application/gpx+xml"></label>
+  </div>
+  <div><button id="gpx-mentes">Szakasz rögzítése</button></div>
+  <div class="uzenet" id="uz-gpx"></div>
+</section>
+
+<section>
+  <h2>4. Exportálás</h2>
+  <p>A letöltött fájlokat másold a projekt megfelelő helyére, majd töltsd fel a GitHubra.</p>
+  <div>
+    <button id="ex-naplo">naplo.json letöltése → src/data/</button>
+    <button id="ex-utvonal">utvonal.json letöltése → src/data/</button>
+    <button class="masodik" id="ex-kepek">Fotók letöltése → public/naplo/</button>
+  </div>
+  <p class="figyelem">A fotók letöltésénél a böngésző több fájl letöltését is kérdezheti: engedélyezd. A fájlneveket ne módosítsd, a naplo.json ezekre hivatkozik.</p>
+  <div class="uzenet" id="uz-ki"></div>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const uz = (id, szoveg) => { $(id).textContent = szoveg; };
+
+  let naplo = [];          // { id, datum, hely, cim, szoveg, kepek:[url] }
+  let utvonal = { tervezett: [], bejart: [], megallok: [] };
+  let ujKepek = [];        // { nev, blob, url, preview }  – csak az aktuális bejegyzéshez
+  let szerkId = null;
+
+  const uuid = () => crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+
+  // ---------- betöltés ----------
+  const olvas = (file) => new Promise((ok, hiba) => {
+    const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = hiba; r.readAsText(file);
+  });
+  $('#be-naplo').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    naplo = JSON.parse(await olvas(f)); renderLista(); uz('#uz-be', `${naplo.length} bejegyzés betöltve.`);
+  };
+  $('#be-utvonal').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    utvonal = JSON.parse(await olvas(f)); szakaszLista(); uz('#uz-be', 'Útvonal betöltve.');
+  };
+  // régi próbaadatok (2x50-preview formátum): a publikált verziókat hozza át
+  $('#be-regi').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const d = JSON.parse(await olvas(f));
+    const posztok = (d.posts ?? []).map((p) => ({
+      id: p.id,
+      datum: new Date(p.updated ?? Date.now()).toISOString().slice(0, 10),
+      hely: p.publication?.place ?? '',
+      cim: p.publication?.title ?? '',
+      szoveg: p.publication?.body ?? '',
+      kepek: [],
+      regi: (p.publication?.photos ?? []).map((k) => ({ nev: k.name, type: k.type, data: k.data })),
+    })).filter((p) => p.cim);
+    naplo = posztok; renderLista();
+    uz('#uz-be', `${posztok.length} régi bejegyzés betöltve. A régi próbafotók nem kerülnek át, csak a szövegek és címek.`);
+  };
+
+  // ---------- napló ----------
+  const renderLista = () => {
+    $('#bejegyzesek').innerHTML = '';
+    [...naplo].sort((a, b) => b.datum.localeCompare(a.datum)).forEach((p) => {
+      const d = document.createElement('div'); d.className = 'elem';
+      d.innerHTML = `<div><strong></strong><br><small></small></div>`;
+      d.querySelector('strong').textContent = p.cim;
+      d.querySelector('small').textContent = `${p.datum} · ${p.hely}`;
+      const g = document.createElement('button'); g.className = 'masodik'; g.textContent = 'Szerkeszt';
+      g.onclick = () => betolt(p.id);
+      const t = document.createElement('button'); t.className = 'masodik'; t.textContent = 'Töröl';
+      t.onclick = () => { if (confirm('Törlöd a bejegyzést?')) { naplo = naplo.filter((x) => x.id !== p.id); renderLista(); } };
+      d.append(g, t); $('#bejegyzesek').append(d);
+    });
+  };
+
+  const urlapTorol = () => {
+    szerkId = null; ['#datum', '#hely', '#cim', '#szoveg'].forEach((s) => $(s).value = '');
+    $('#datum').value = new Date().toISOString().slice(0, 10);
+    ujKepek = []; $('#kep-elonezet').innerHTML = ''; $('#kepek').value = '';
+  };
+  const betolt = (id) => {
+    const p = naplo.find((x) => x.id === id); if (!p) return;
+    szerkId = id; $('#datum').value = p.datum; $('#hely').value = p.hely; $('#cim').value = p.cim; $('#szoveg').value = p.szoveg;
+    ujKepek = []; $('#kep-elonezet').innerHTML = '';
+    (p.kepek ?? []).forEach((url) => { const i = document.createElement('img'); i.src = '../public' + url; $('#kep-elonezet').append(i); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  $('#uj-bejegyzes').onclick = urlapTorol;
+
+  // kicsinyítés: max 1600 px, jpeg 82%
+  const kicsinyit = (file) => new Promise((ok, hiba) => {
+    const img = new Image();
+    img.onload = () => {
+      const arany = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * arany); c.height = Math.round(img.height * arany);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => ok(b), 'image/jpeg', 0.82);
+    };
+    img.onerror = hiba; img.src = URL.createObjectURL(file);
+  });
+  $('#kepek').onchange = async (e) => {
+    for (const f of e.target.files) {
+      const blob = await kicsinyit(f);
+      const url = URL.createObjectURL(blob);
+      ujKepek.push({ blob, url });
+      const i = document.createElement('img'); i.src = url; $('#kep-elonezet').append(i);
+    }
+  };
+
+  $('#mentes-bejegyzes').onclick = () => {
+    const cim = $('#cim').value.trim();
+    if (!cim) { alert('Adj címet a bejegyzésnek.'); return; }
+    const id = szerkId ?? uuid();
+    const meglevo = naplo.find((x) => x.id === id);
+    // a kép neve: <bejegyzes-id>-<sorszam>.jpg, a publikus oldal ezt tölti be
+    const kepek = [...(meglevo?.kepek ?? [])];
+    ujKepek.forEach((k) => {
+      const nev = `/naplo/${id.slice(0, 8)}-${kepek.length + 1}.jpg`;
+      kepek.push(nev); k.nev = nev;
+    });
+    const p = { id, datum: $('#datum').value || new Date().toISOString().slice(0, 10), hely: $('#hely').value.trim(), cim, szoveg: $('#szoveg').value.trim(), kepek };
+    naplo = naplo.filter((x) => x.id !== id).concat(p);
+    if (!meglevo) { szerkId = id; }
+    kepSor = kepSor.concat(ujKepek.map((k) => ({ nev: k.nev, blob: k.blob })));
+    ujKepek = [];
+    renderLista(); uz('#uz-be', `Bejegyzés mentve: ${cim}. (Még ne feledd exportálni.)`);
+  };
+  let kepSor = []; // a letöltendő kicsinyített képek (nev + blob)
+
+  // ---------- útvonal / GPX ----------
+  const szakaszLista = () => {
+    const s = $('#szakasz'); s.innerHTML = '';
+    const m = utvonal.megallok ?? [];
+    for (let i = 1; i < m.length; i++) {
+      const o = document.createElement('option'); o.value = i;
+      o.textContent = `${m[i - 1].nev} → ${m[i].nev}`; s.append(o);
+    }
+  };
+  $('#gpx-mentes').onclick = async () => {
+    const f = $('#gpx').files[0];
+    if (!f) { uz('#uz-gpx', 'Válassz GPX-fájlt.'); return; }
+    const xml = new DOMParser().parseFromString(await olvas(f), 'application/xml');
+    const pontok = [...xml.getElementsByTagName('trkpt')].map((p) => [parseFloat(p.getAttribute('lat')), parseFloat(p.getAttribute('lon'))]);
+    if (pontok.length < 2) { uz('#uz-gpx', 'A fájlban nincs elég pont.'); return; }
+    const i = parseInt($('#szakasz').value, 10);
+    utvonal.bejart = utvonal.bejart ?? [];
+    utvonal.bejart[i - 1] = pontok;
+    if (utvonal.megallok[i]) utvonal.megallok[i].allapot = 'bejart';
+    uz('#uz-gpx', `Szakasz rögzítve: ${pontok.length} pont.`);
+  };
+
+  // ---------- exportálás ----------
+  const letolt = (nev, tartalom, tipus) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([tartalom], { type: tipus })); a.download = nev; a.click();
+  };
+  $('#ex-naplo').onclick = () => {
+    const tiszta = naplo.map(({ regi, ...p }) => p); // a régi, base64-es képek nem kerülnek be
+    letolt('naplo.json', JSON.stringify(tiszta, null, 2), 'application/json');
+    uz('#uz-ki', 'naplo.json letöltve.');
+  };
+  $('#ex-utvonal').onclick = () => {
+    letolt('utvonal.json', JSON.stringify(utvonal, null, 1), 'application/json');
+    uz('#uz-ki', 'utvonal.json letöltve.');
+  };
+  $('#ex-kepek').onclick = async () => {
+    for (const k of kepSor) { letolt(k.nev.split('/').pop(), k.blob, 'image/jpeg'); await new Promise((r) => setTimeout(r, 300)); }
+    uz('#uz-ki', `${kepSor.length} kép letöltése elindítva.`);
+  };
+  szakaszLista();
+  urlapTorol();
+})();
+</script>
+</body>
+</html>
