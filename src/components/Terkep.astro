@@ -1,14 +1,16 @@
 ---
-// Google Maps (terrain nézet). A kulcsot a .env fájlban kell megadni:
-// PUBLIC_GOOGLE_MAPS_KEY=ide_jon_a_kulcs
+// Google Maps (terrain nézet).
+// Kulcs: PUBLIC_GOOGLE_MAPS_KEY (.env vagy Cloudflare környezeti változó).
+// Az útvonal: src/data/route.json (scripts/keszit-utvonal.mjs készíti).
 import utvonal from '../data/utvonal.json';
+import route from '../data/route.json';
 interface Props { teljes?: boolean; }
 const { teljes = false } = Astro.props;
 const kulcs = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY ?? '';
 ---
 
 <div class:list={['terkep', { teljes }]}>
-  <div class="doboz" data-utvonal={JSON.stringify(utvonal)} data-kulcs={kulcs}>
+  <div class="doboz" data-utvonal={JSON.stringify(utvonal)} data-route={JSON.stringify(route)} data-kulcs={kulcs}>
     {!kulcs && <p class="hiany">A térkép kulcsa még nincs beállítva (PUBLIC_GOOGLE_MAPS_KEY).</p>}
   </div>
   <p class="tavolsag">Rajt óta bejárt: <strong data-tavolsag>–</strong></p>
@@ -34,7 +36,8 @@ const kulcs = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY ?? '';
     if (!betoltes) {
       betoltes = new Promise((ok, hiba) => {
         const s = document.createElement('script');
-        s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(kulcs)}&language=hu&loading=async`;
+        // a geometry könyvtár kell a mentett vonal (encodedPolyline) dekódolásához
+        s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(kulcs)}&language=hu&libraries=geometry`;
         s.async = true;
         s.onload = () => ok();
         s.onerror = () => hiba(new Error('Google Maps nem tölthető be'));
@@ -48,6 +51,9 @@ const kulcs = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY ?? '';
     const kulcs = doboz.dataset.kulcs ?? '';
     if (!kulcs) return;
     const adat = JSON.parse(doboz.dataset.utvonal ?? '{}');
+    const route = JSON.parse(doboz.dataset.route ?? '{"legs":[]}');
+    const megallok: any[] = adat.megallok ?? [];
+
     try {
       await googleBetoltes(kulcs);
     } catch {
@@ -60,22 +66,36 @@ const kulcs = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY ?? '';
       mapTypeId: 'terrain', gestureHandling: 'cooperative', streetViewControl: false,
     });
 
+    const hatar = new g.LatLngBounds();
     const szaggatott = [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3 }, offset: '0', repeat: '14px' }];
-    (adat.tervezett ?? []).forEach((vonal: number[][]) =>
-      new g.Polyline({
-        map: terkep, path: vonal.map(([lat, lng]) => ({ lat, lng })),
-        strokeOpacity: 0, strokeColor: '#A8502B', strokeWeight: 3, icons: szaggatott,
-      })
-    );
-    (adat.bejart ?? []).forEach((vonal: number[][]) =>
-      new g.Polyline({
-        map: terkep, path: vonal.map(([lat, lng]) => ({ lat, lng })),
-        strokeColor: '#5FB8B5', strokeOpacity: 1, strokeWeight: 4,
-      })
-    );
+
+    // Szakaszonként: a megállók sorrendjében. A szakasz i a megallok[i] → megallok[i+1].
+    for (let i = 0; i < megallok.length - 1; i++) {
+      const leg = route.legs?.[i];
+      const kesz = megallok[i + 1]?.allapot === 'bejart';
+      const gpx: number[][] | undefined = adat.bejart?.[i];
+
+      // Ha van rögzített GPX-nyom, az a valós bejárt út; különben a számolt útvonal;
+      // ha az sincs (hibás lekérés), egyenes vonal a két megálló között.
+      let pontok: { lat: number; lng: number }[];
+      if (kesz && gpx?.length) {
+        pontok = gpx.map(([lat, lng]) => ({ lat, lng }));
+      } else if (leg?.encodedPolyline) {
+        pontok = g.geometry.encoding.decodePath(leg.encodedPolyline).map((p: any) => ({ lat: p.lat(), lng: p.lng() }));
+      } else {
+        pontok = [megallok[i], megallok[i + 1]].map((m) => ({ lat: m.lat, lng: m.lng }));
+      }
+      pontok.forEach((p) => hatar.extend(p));
+
+      if (kesz) {
+        new g.Polyline({ map: terkep, path: pontok, strokeColor: '#5FB8B5', strokeOpacity: 1, strokeWeight: 4 });
+      } else {
+        new g.Polyline({ map: terkep, path: pontok, strokeOpacity: 0, strokeColor: '#A8502B', strokeWeight: 3, icons: szaggatott });
+      }
+    }
 
     const info = new g.InfoWindow();
-    (adat.megallok ?? []).forEach((m: any) => {
+    megallok.forEach((m: any) => {
       const jelolo = new g.Marker({
         map: terkep, position: { lat: m.lat, lng: m.lng },
         label: { text: String(m.sorszam), color: '#FFFBF3', fontWeight: '700' },
@@ -87,16 +107,11 @@ const kulcs = import.meta.env.PUBLIC_GOOGLE_MAPS_KEY ?? '';
       });
     });
 
-    const km = (adat.bejart ?? []).reduce((s: number, v: number[][]) => s + tavolsagKm(v), 0);
+    const km = (adat.bejart ?? []).reduce((s: number, v: number[][]) => s + (v?.length ? tavolsagKm(v) : 0), 0);
     const kiiras = doboz.parentElement?.querySelector<HTMLElement>('[data-tavolsag]');
     if (kiiras) kiiras.textContent = `${km.toFixed(1).replace('.', ',')} km`;
 
-    const pontok = [...(adat.tervezett ?? []), ...(adat.bejart ?? [])].flat();
-    if (pontok.length) {
-      const hatar = new g.LatLngBounds();
-      pontok.forEach(([lat, lng]: number[]) => hatar.extend({ lat, lng }));
-      terkep.fitBounds(hatar, 40);
-    }
+    if (!hatar.isEmpty()) terkep.fitBounds(hatar, 40);
   });
 </script>
 
