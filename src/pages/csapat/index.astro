@@ -5,30 +5,47 @@ import Base from '../../layouts/Base.astro';
 <Base title="Csapat – Team 2x50">
   <main>
     <section>
-      <div class="wrap">
-        <p class="szemoldok">Csapat és autó</p>
-        <h1>János és Krisztián</h1>
+      <div class="wrap ketto">
+        <div class="szoveg">
+          <p class="szemoldok">Csapat és autó</p>
+          <h1>János és Krisztián</h1>
+          <p>A 2x50 csapata nem viccel! Itt mutatjuk meg, hogyan készítjük fel az autót, hogyan pakolunk be, és mi történik velünk útközben.</p>
+        </div>
         <figure class="fotó">
-          <img src="/csapat/csapat-janos-krisztian.jpg" alt="János és Krisztián az autó mellett" loading="lazy" />
+          <img src="/csapat/csapat-janos-krisztian.jpg" alt="János és Krisztián az autó mellett, havas tájon" loading="lazy" />
         </figure>
-        <p>A 2x50 csapata nem viccel! Itt mutatjuk meg, hogyan készítjük fel az autót, hogyan pakolunk be, és mi történik velünk útközben.</p>
       </div>
     </section>
+
     <section class="szekcio-feher">
-      <div class="wrap">
-        <h2>Toyota Land Cruiser 120 – Prado</h2>
+      <div class="wrap ketto fordított">
+        <div class="szoveg">
+          <h2>Toyota Land Cruiser 120 – Prado</h2>
+          <p><strong>2004 · 3.0 D-4D</strong></p>
+          <p>A rajt előtti munka az állapotfelméréssel kezdődik. A szerviz után teljes felszereléssel is kipróbáljuk az autót, hogy még itthon derüljön ki, mi fér el és mihez kell könnyen hozzáférni.</p>
+          <p class="hamarosan"><strong>Hamarosan szerelünk..!</strong> Nekiállunk leszervizelni a kocsit, a munka közben készülő fotók és beszámolók itt fognak megjelenni.</p>
+        </div>
         <figure class="fotó">
           <img src="/csapat/csapat-auto-1.jpg" alt="A Toyota Land Cruiser 120 – Prado havas tájon" loading="lazy" />
         </figure>
-        <p><strong>2004 · 3.0 D-4D</strong></p>
-        <p>A rajt előtti munka az állapotfelméréssel kezdődik. A szerviz után teljes felszereléssel is kipróbáljuk az autót, hogy még itthon derüljön ki, mi fér el és mihez kell könnyen hozzáférni.</p>
       </div>
     </section>
   </main>
 </Base>
 
 <style>
-  .fotó { margin: 1.2rem 0; }
-  .fotó img { width: 100%; height: auto; border-radius: 10px; display: block; }
   .szemoldok { color: var(--tirkiz); text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; font-weight: 700; margin: 0; }
+  .ketto { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; padding: 2rem 0; }
+  .fotó { margin: 0; }
+  .fotó img { width: 100%; height: 420px; object-fit: cover; border-radius: 10px; display: block; }
+  .hamarosan { background: var(--feher); border-left: 4px solid var(--rozsda); padding: .7rem .9rem; border-radius: 6px; }
+  /* az autó-szakasz fordított: a kép bal oldalon, a szöveg jobbra (csak asztali nézetben) */
+  @media (min-width: 721px) {
+    .fordított > .szoveg { order: 2; }
+    .fordított > .fotó { order: 1; }
+  }
+  @media (max-width: 720px) {
+    .ketto { grid-template-columns: 1fr; gap: 1.5rem; }
+    .fotó img { height: auto; max-height: 360px; }
+  }
 </style>
