@@ -12,6 +12,28 @@ const { title } = Astro.props;
     <link rel="icon" href="/favicon.png" type="image/png" />
   </head>
   <body>
+    <div class="sav">
+      <div class="wrap sav-sor">
+        <div class="sav-elerhetes">
+          <a href="tel:+36303301165" class="sav-link">+36 30 330 1165</a>
+          <a href="mailto:info@2x50.hu" class="sav-link" aria-label="E-mail: info@2x50.hu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 6.5 12 13l8.5-6.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            info@2x50.hu
+          </a>
+        </div>
+        <div class="sav-ikonok" aria-label="Közösségi oldalak (hamarosan)">
+          <span class="ikon" title="Hamarosan" aria-label="Instagram (hamarosan)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg>
+          </span>
+          <span class="ikon" title="Hamarosan" aria-label="Facebook (hamarosan)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.2 20V13.5h2.1l.3-2.5h-2.4V9.5c0-.7.2-1.2 1.2-1.2h1.3V6.1c-.2 0-1-.1-1.9-.1-1.9 0-3.1 1.1-3.1 3.2V11H9.5v2.5h2.2V20" fill="currentColor"/></svg>
+          </span>
+          <span class="ikon" title="Hamarosan" aria-label="YouTube (hamarosan)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg>
+          </span>
+        </div>
+      </div>
+    </div>
     <header class="fejlec">
       <div class="wrap sor">
         <a class="jel" href="/">2×50</a>
@@ -51,6 +73,15 @@ const { title } = Astro.props;
     line-height: 1.6;
   }
   .wrap { width: min(1100px, calc(100% - 2rem)); margin: 0 auto; }
+  .sav { background: var(--eger); color: #E5D6B8; font-size: .88rem; border-bottom: 1px solid #3a2e24; }
+  .sav-sor { display: flex; justify-content: space-between; align-items: center; gap: .6rem 1.2rem; flex-wrap: wrap; padding: .45rem 0; }
+  .sav-elerhetes { display: flex; gap: .4rem 1.4rem; flex-wrap: wrap; align-items: center; }
+  .sav-link { color: #E5D6B8; text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; }
+  .sav-link:hover { color: var(--tirkiz); }
+  .sav-link svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .sav-ikonok { display: flex; gap: .5rem; }
+  .ikon { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #8C7B66; cursor: default; }
+  .ikon svg { width: 17px; height: 17px; }
   .fejlec { background: var(--eger); position: sticky; top: 0; z-index: 10; }
   .sor { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .8rem 0; }
   .jel { color: var(--homok); font-weight: 900; font-size: 1.4rem; text-decoration: none; letter-spacing: -.04em; }
