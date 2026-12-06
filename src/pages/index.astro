@@ -29,11 +29,19 @@ const legfrissebb = [...naplo].sort((a, b) => b.datum.localeCompare(a.datum)).sl
       </div>
     </section>
 
+    <section class="visszaszamlalo-szekcio">
+      <div class="wrap">
+        <p class="vsz-cim">Rajt: 2027. március 6., reggel 9:00 · Budaörs</p>
+        <p class="vsz-ido" data-cel="2027-03-06T09:00:00+01:00">–</p>
+      </div>
+    </section>
+
     <section>
       <div class="wrap">
         <h2>Az útvonal</h2>
         <Terkep />
         <p><a href="/utvonal/">Teljes útvonal és megállók →</a></p>
+        <p><a href="https://budapest-salalah.com/" target="_blank" rel="noopener">A verseny hivatalos oldala →</a></p>
       </div>
     </section>
 
@@ -71,8 +79,28 @@ const legfrissebb = [...naplo].sort((a, b) => b.datum.localeCompare(a.datum)).sl
   .tenyek strong { color: var(--rozsda); font-size: 1.1rem; }
   .bejegyzes-elonezet { margin-bottom: 1rem; }
   .meta { color: var(--szoveg); opacity: .75; margin: 0; font-size: .9rem; }
+  .visszaszamlalo-szekcio { text-align: center; background: var(--eger); color: var(--homok); padding: 2rem 0; }
+  .vsz-cim { margin: 0 0 .4rem; color: var(--tirkiz); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: .9rem; }
+  .vsz-ido { margin: 0; font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; color: var(--homok); font-variant-numeric: tabular-nums; }
   @media (max-width: 720px) {
     .hero-sor { grid-template-columns: 1fr; }
     .tenyek { grid-template-columns: 1fr; }
   }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cel]').forEach((el) => {
+    const cel = new Date(el.dataset.cel ?? '').getTime();
+    const frissit = () => {
+      const h = cel - Date.now();
+      if (h <= 0) { el.textContent = 'Elindultunk!'; return; }
+      const nap = Math.floor(h / 86400000);
+      const ora = Math.floor((h % 86400000) / 3600000);
+      const perc = Math.floor((h % 3600000) / 60000);
+      const mp = Math.floor((h % 60000) / 1000);
+      el.textContent = `${nap} nap · ${ora} óra · ${perc} perc · ${mp} mp`;
+    };
+    frissit();
+    setInterval(frissit, 1000);
+  });
+</script>
