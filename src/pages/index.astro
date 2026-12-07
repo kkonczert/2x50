@@ -98,7 +98,7 @@ const legfrissebb = [...naplo].sort((a, b) => b.datum.localeCompare(a.datum)).sl
       const ora = Math.floor((h % 86400000) / 3600000);
       const perc = Math.floor((h % 3600000) / 60000);
       const mp = Math.floor((h % 60000) / 1000);
-      el.textContent = `${nap} nap · ${ora} óra · ${perc} perc · ${mp} mp`;
+      el.textContent = `${nap} nap · ${ora} óra · ${perc} perc · ${mp}`;
     };
     frissit();
     setInterval(frissit, 1000);

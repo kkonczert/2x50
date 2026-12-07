@@ -36,14 +36,14 @@ const { title } = Astro.props;
     </div>
     <header class="fejlec">
       <div class="wrap sor">
-        <a class="jel" href="/">2×50</a>
+        <a class="jel" href="/"><img src="/favicon.png" alt="2x50" width="36" height="36" /></a>
         <nav class="menu" aria-label="Főmenü">
+          <a href="/tamogatas/">Téged keresünk!</a>
           <a href="/">Főoldal</a>
           <a href="/csapat/">Csapat</a>
           <a href="/utvonal/">Útvonal</a>
           <a href="/naplo/">Napló</a>
           <a href="/kapcsolat/">Kapcsolat</a>
-          <a href="/tamogatas/">Téged keresünk!</a>
         </nav>
       </div>
     </header>
@@ -84,7 +84,8 @@ const { title } = Astro.props;
   .ikon svg { width: 17px; height: 17px; }
   .fejlec { background: var(--eger); position: sticky; top: 0; z-index: 10; }
   .sor { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .8rem 0; }
-  .jel { color: var(--homok); font-weight: 900; font-size: 1.4rem; text-decoration: none; letter-spacing: -.04em; }
+  .jel { display: inline-flex; align-items: center; }
+  .jel img { display: block; width: 36px; height: 36px; }
   .menu { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
   .menu a { color: var(--homok); text-decoration: none; font-weight: 600; font-size: .95rem; }
   .menu a:hover { color: var(--tirkiz); text-decoration: underline; }
