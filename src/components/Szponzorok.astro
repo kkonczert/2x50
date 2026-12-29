@@ -1,0 +1,117 @@
+---
+// Szponzoraink szakasz. Adatok: src/data/szponzorok.json
+// Egy elem: { "nev": "Cégnév", "url": "https://...", "logo": "/szponzorok/fajl.png" }
+// A logó a public/szponzorok/ mappába kerüljön. Logo nélkül csak a név jelenik meg.
+// Három elem látszik egyszerre, többnél automatikusan forog.
+import szponzorok from '../data/szponzorok.json';
+---
+
+<section id="szponzorok" class="szponzorok">
+  <div class="wrap">
+    <h2>Szponzoraink</h2>
+
+    {szponzorok.length === 0 && (
+      <p class="ures">Hamarosan bemutatjuk támogatóinkat.</p>
+    )}
+
+    {szponzorok.length > 0 && (
+      <div class="csuszka" data-csuszka>
+        <div class="sav" data-sav>
+          {szponzorok.map((s: { nev: string; url: string; logo?: string }) => (
+            <a class="kartya-sz" href={s.url} target="_blank" rel="noopener">
+              {s.logo && <img src={s.logo} alt={s.nev} loading="lazy" />}
+              <span class="nev">{s.nev}</span>
+            </a>
+          ))}
+        </div>
+        {szponzorok.length > 3 && (
+          <div class="vezerles">
+            <button type="button" data-elozo aria-label="Előző szponzor">‹</button>
+            <button type="button" data-kovetkezo aria-label="Következő szponzor">›</button>
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<script>
+  const sav = document.querySelector<HTMLElement>('[data-sav]');
+  if (sav) {
+    const elemSzam = sav.children.length;
+    const latszik = () => (window.innerWidth <= 720 ? 1 : 3);
+    const max = () => Math.max(0, elemSzam - latszik());
+    const lepes = () => {
+      const gap = parseFloat(getComputedStyle(sav).columnGap) || 16;
+      return (sav.children[0] as HTMLElement).offsetWidth + gap;
+    };
+    let i = 0;
+    let idozito: number | undefined;
+
+    const ugras = (uj: number) => {
+      const m = max() + 1;
+      i = ((uj % m) + m) % m;
+      sav.scrollTo({ left: i * lepes(), behavior: 'smooth' });
+    };
+
+    const leallitas = () => {
+      if (idozito !== undefined) window.clearInterval(idozito);
+      idozito = undefined;
+    };
+    const inditas = () => {
+      const csokkentettMozgas = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (csokkentettMozgas || elemSzam <= latszik()) return;
+      leallitas();
+      idozito = window.setInterval(() => ugras(i + 1), 5000);
+    };
+
+    document.querySelector('[data-elozo]')?.addEventListener('click', () => { ugras(i - 1); inditas(); });
+    document.querySelector('[data-kovetkezo]')?.addEventListener('click', () => { ugras(i + 1); inditas(); });
+
+    // ha a látogató húzza vagy görgeti, az aktuális pozíciót követjük
+    let gorgetes: number | undefined;
+    sav.addEventListener('scroll', () => {
+      window.clearTimeout(gorgetes);
+      gorgetes = window.setTimeout(() => { i = Math.round(sav.scrollLeft / lepes()); }, 120);
+    });
+
+    // egérrel vagy billentyűzettel való használatkor megáll
+    const csuszka = document.querySelector('[data-csuszka]');
+    csuszka?.addEventListener('mouseenter', leallitas);
+    csuszka?.addEventListener('mouseleave', inditas);
+    csuszka?.addEventListener('focusin', leallitas);
+    csuszka?.addEventListener('focusout', inditas);
+
+    window.addEventListener('resize', () => ugras(i));
+    inditas();
+  }
+</script>
+
+<style>
+  .szponzorok { padding: 3rem 0; scroll-margin-top: 90px; background: var(--feher); }
+  .ures { color: var(--szoveg); opacity: .8; }
+  .csuszka { position: relative; }
+  .sav {
+    display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .sav::-webkit-scrollbar { display: none; }
+  .kartya-sz {
+    flex: 0 0 calc((100% - 2rem) / 3); scroll-snap-align: start;
+    background: var(--feher); border: 1px solid var(--homok-sotet); border-radius: 10px;
+    padding: 1.1rem; min-height: 170px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: .6rem; text-decoration: none; color: var(--szoveg);
+  }
+  .kartya-sz:hover { border-color: var(--rozsda); }
+  .kartya-sz img { width: 100%; height: 110px; object-fit: contain; }
+  .nev { font-weight: 700; text-align: center; }
+  .vezerles { display: flex; justify-content: center; gap: .6rem; margin-top: 1rem; }
+  .vezerles button {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--rozsda);
+    background: transparent; color: var(--rozsda); font-size: 1.3rem; cursor: pointer;
+  }
+  .vezerles button:hover { background: var(--rozsda); color: var(--feher); }
+  @media (max-width: 720px) {
+    .kartya-sz { flex-basis: 100%; }
+  }
+</style>
