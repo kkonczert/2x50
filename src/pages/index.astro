@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Terkep from '../components/Terkep.astro';
+import Szponzorok from '../components/Szponzorok.astro';
 import naplo from '../data/naplo.json';
 const legfrissebb = [...naplo].sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 2);
 ---
@@ -44,6 +45,8 @@ const legfrissebb = [...naplo].sort((a, b) => b.datum.localeCompare(a.datum)).sl
         <p><a href="https://budapest-salalah.com/" target="_blank" rel="noopener">A verseny hivatalos oldala →</a></p>
       </div>
     </section>
+
+    <Szponzorok />
 
     {legfrissebb.length > 0 && (
       <section class="szekcio-feher">
